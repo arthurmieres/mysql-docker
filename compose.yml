@@ -51,8 +51,7 @@ services:
 
 volumes:
   tupi_mysql_data:
-    # Conserva el nombre histórico del volumen para instalaciones existentes.
-    name: mysql_mysql_data2
+    name: tupisa-mysql-data
 
 networks:
   default: {}
