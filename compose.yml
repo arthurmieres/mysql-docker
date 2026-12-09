@@ -13,8 +13,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-tupisa-local}
-      MYSQL_USER: ${MYSQL_USER:-dev}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+      MYSQL_APP_USER: ${MYSQL_APP_USER:-user}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:?MYSQL_APP_PASSWORD is required}
       TZ: ${MYSQL_TIMEZONE:-America/Asuncion}
 
     # Expone MySQL en el host para herramientas locales.
@@ -24,6 +24,10 @@ services:
     # La unidad lógica tiene un nombre claro, pero conserva el volumen Docker existente.
     volumes:
       - tupi_mysql_data:/var/lib/mysql
+      # MySQL ejecuta este script solo al inicializar un volumen vacío.
+      - ./init-user.sh:/docker-entrypoint-initdb.d/10-create-app-user.sh:ro
+      # La carpeta siempre puede montarse; el script advierte si no encuentra el dump.
+      - ./backups:/backups:ro
 
     # PHP 5.6.30 y mysqlnd no reconocen collations modernas ni caching_sha2_password.
     # utf8mb3/utf8_unicode_ci mantiene un charset compatible y mysql_native_password
@@ -47,7 +51,7 @@ services:
 
 volumes:
   tupi_mysql_data:
-    # No cambiar: este nombre apunta al volumen que ya contiene los datos.
+    # Conserva el nombre histórico del volumen para instalaciones existentes.
     name: mysql_mysql_data2
 
 networks:

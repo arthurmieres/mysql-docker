@@ -1,1 +1,3 @@
 .env
+# Respaldo local de gran tamaño; no versionarlo.
+backups/legacy.bkp.sql
