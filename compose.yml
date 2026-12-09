@@ -1,12 +1,15 @@
 
+# Nombre del proyecto Compose. Mantiene separados sus recursos de otros proyectos.
 name: tupisa-mysql
 
 services:
   mysql:
+    # Imagen compatible con el servidor y el volumen MySQL existentes.
     image: mysql:8.0
     container_name: tupi-mysql
     restart: unless-stopped
 
+    # Las credenciales requeridas se leen desde .env.
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-tupisa-local}
@@ -14,29 +17,37 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
       TZ: ${MYSQL_TIMEZONE:-America/Asuncion}
 
+    # Expone MySQL en el host para herramientas locales.
     ports:
       - "3306:3306"
 
+    # La unidad lógica tiene un nombre claro, pero conserva el volumen Docker existente.
     volumes:
       - tupi_mysql_data:/var/lib/mysql
 
+    # PHP 5.6.30 y mysqlnd no reconocen collations modernas ni caching_sha2_password.
+    # utf8mb3/utf8_unicode_ci mantiene un charset compatible y mysql_native_password
+    # permite autenticar a los clientes legacy sin cambiar PHP ni el código antiguo.
     command:
       - --character-set-server=utf8
       - --collation-server=utf8_unicode_ci
       - --default-authentication-plugin=mysql_native_password
 
+    # Verifica que el servidor acepte conexiones con el usuario root.
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+    # Comparte el nombre de red usado por la aplicacion PHP legacy.
     networks:
       - default
       - tupi-legacy-network
 
 volumes:
   tupi_mysql_data:
+    # No cambiar: este nombre apunta al volumen que ya contiene los datos.
     name: mysql_mysql_data2
 
 networks:
